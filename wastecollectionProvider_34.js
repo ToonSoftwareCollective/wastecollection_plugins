@@ -1,14 +1,18 @@
-//<provider>34</provider><version>1.0.0</version><parms>"zipcode,housenr"</parms>
+//<provider>34</provider><version>2.0.0</version><parms>"zipcode,housenr"</parms>
 //provider twentemilieu.nl testdata: 7555WJ 17
+
+	var twenteCompanyCode = "8d97bb56-5afd-4cbc-a651-b4f7314264b4";
+	var twenteApiUrl = "https://twentemilieuapi.ximmio.com/api/";
 
 	function readCalendar(wasteZipcode, wasteHouseNr, extraDates, enableCreateICS, wasteICSId, wasteStreet, wasteStreetName, wasteCity, wasteFullICSUrl) {
 
-       		var params = "companyCode=8d97bb56-5afd-4cbc-a651-b4f7314264b4&postCode=" + wasteZipcode + "&houseNumber=" + wasteHouseNr + "&houseLetter=&houseNumberAddition=";
+		var params = "companyCode=" + encodeURIComponent(twenteCompanyCode) +
+			"&postCode=" + encodeURIComponent(wasteZipcode.replace(/\s/g, "").toUpperCase()) +
+			"&houseNumber=" + encodeURIComponent(wasteHouseNr) +
+			"&houseLetter=&houseNumberAddition=";
 		var xmlhttp = new XMLHttpRequest();
-		xmlhttp.open("POST", "https://wasteapi.2go-mobile.com/api/FetchAdress", true);
-        	xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-        	xmlhttp.setRequestHeader("Content-length", params.length);
-        	xmlhttp.setRequestHeader("Connection", "close");
+		xmlhttp.open("POST", twenteApiUrl + "FetchAdress", true);
+		xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
 		xmlhttp.onreadystatechange = function() {
 			if (xmlhttp.readyState == XMLHttpRequest.DONE) {
 				addressJson = JSON.parse(xmlhttp.responseText);
@@ -40,19 +44,20 @@
 			strDayLater = "0" + strDayLater;
 		}
 
-		var startDate = now.getFullYear() + "-" + strMonNow + "-" +  strDayNow; 
-		var endDate = later.getFullYear() + "-" + strMonLater + "-" +  strDayLater;
-		var params = "companyCode=8d97bb56-5afd-4cbc-a651-b4f7314264b4&uniqueAddressId=" + uniqueId + "&startDate=" + startDate + "&endDate=" + endDate;
+    var startDate = now.getFullYear() + "-" + strMonNow + "-" + strDayNow;
+    var endDate = later.getFullYear() + "-" + strMonLater + "-" + strDayLater;
+
+    var params = "companyCode=" + encodeURIComponent(twenteCompanyCode) +
+        "&uniqueAddressID=" + encodeURIComponent(uniqueId) +
+        "&startDate=" + startDate +
+        "&endDate=" + endDate;
 
 		var xmlhttp = new XMLHttpRequest();
-		xmlhttp.open("POST", "https://wasteapi.2go-mobile.com/api/GetCalendar", true);
-        	xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-        	xmlhttp.setRequestHeader("Content-length", params.length);
-        	xmlhttp.setRequestHeader("Connection", "close");
-		xmlhttp.onreadystatechange = function() {
+    	xmlhttp.open("POST", twenteApiUrl + "GetCalendar", true);
+    		xmlhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+    		xmlhttp.onreadystatechange = function() {
 			if (xmlhttp.readyState == XMLHttpRequest.DONE) {
 				wasteDatesString = "";
-				var wasteType = "";
 				var mobileAfvalbeheerDates = [];
 				var calendar2goMobile = JSON.parse(xmlhttp.responseText)
 				for (var i= 0; i < calendar2goMobile['dataList'].length; i++) {
@@ -82,7 +87,8 @@
 			case "PAPER": return 2;		//papier
 			case "PACKAGES": return 1;	//pmd
 			case "PLASTIC": return 1;	//pmd
-			case "VET": return 7;		//KGA meppel.nl
+			case "PACKAGESBAG": return 1; //pmd
+			case "VET": return 7;		//KGA
 			case "GREY": return 0;		//restafval
 			default: break;
 		}
